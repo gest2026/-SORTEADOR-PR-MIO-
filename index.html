@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><base href="https://d16ilfvy4mv02r.cloudfront.net/workspaces/aiiWsuMrj28msAQIIG3cQdLok5ZHwYwj/c3763237-74dd-4316-ae3e-232dd6700cb0/files/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SorteioPRO</title>
+<style>
+/* ═══ CSS VARS / THEMES ═══ */
+:root{--bg:#0f0f23;--surface:#1a1a3e;--card:#242448;--primary:#6c63ff;--accent:#ff6584;--text:#fff;--text2:#a0a0c0;--border:#3a3a5c;--danger:#f44336;--shadow:0 4px 24px rgba(0,0,0,.5);--glow:rgba(108,99,255,.35);--r:16px;--font:'Segoe UI',system-ui,sans-serif;}
+[data-theme=light]{--bg:#f0f2f5;--surface:#fff;--card:#f0f0f8;--primary:#5a52e0;--accent:#e0506f;--text:#1a1a2e;--text2:#555;--border:#dde;--shadow:0 4px 20px rgba(0,0,0,.1);--glow:rgba(90,82,224,.2);}
+[data-theme=neon]{--bg:#020210;--surface:#080818;--card:#0d0d22;--primary:#00ffaa;--accent:#ff00ff;--text:#e0ffe8;--text2:#66bb88;--border:#0f2820;--shadow:0 0 30px rgba(0,255,170,.15);--glow:rgba(0,255,170,.4);}
+[data-theme=gold]{--bg:#0e0900;--surface:#1a1200;--card:#231900;--primary:#ffd700;--accent:#ff8c00;--text:#fff8dc;--text2:#c4973a;--border:#3a2800;--shadow:0 0 24px rgba(255,215,0,.15);--glow:rgba(255,215,0,.4);}
+[data-theme=nature]{--bg:#041004;--surface:#081808;--card:#0f220f;--primary:#44dd44;--accent:#aadd00;--text:#d4f0d4;--text2:#77aa77;--border:#1a3a1a;--shadow:0 4px 20px rgba(0,0,0,.4);--glow:rgba(68,221,68,.35);}
+[data-theme=ocean]{--bg:#000e28;--surface:#001535;--card:#001e48;--primary:#00c8f0;--accent:#00f0e0;--text:#c0f0ff;--text2:#60b8d8;--border:#00285a;--shadow:0 0 24px rgba(0,200,240,.15);--glow:rgba(0,200,240,.4);}
+[data-theme=galaxy]{--bg:#04020e;--surface:#0a0620;--card:#100c28;--primary:#c850f0;--accent:#60a0ff;--text:#e8d8ff;--text2:#8870b0;--border:#200a40;--shadow:0 0 30px rgba(200,80,240,.2);--glow:rgba(200,80,240,.5);}
+[data-theme=fire]{--bg:#100400;--surface:#1e0800;--card:#280c00;--primary:#ff4500;--accent:#ffaa00;--text:#fff0e0;--text2:#cc7040;--border:#3a1400;--shadow:0 0 30px rgba(255,69,0,.2);--glow:rgba(255,69,0,.5);}
+[data-theme=ice]{--bg:#040e18;--surface:#081828;--card:#0c2038;--primary:#80e8ff;--accent:#c8f8ff;--text:#e0f8ff;--text2:#60a8c0;--border:#103050;--shadow:0 0 24px rgba(128,232,255,.15);--glow:rgba(128,232,255,.4);}
+[data-theme=rosegold]{--bg:#180810;--surface:#261018;--card:#301820;--primary:#ff88aa;--accent:#ffd080;--text:#ffe8f0;--text2:#b87080;--border:#401828;--shadow:0 0 24px rgba(255,136,170,.15);--glow:rgba(255,136,170,.4);}
+[data-theme=midnight]{--bg:#000510;--surface:#000c20;--card:#001230;--primary:#4488ff;--accent:#aa66ff;--text:#c8d8ff;--text2:#5070a0;--border:#002050;--shadow:0 0 30px rgba(68,136,255,.15);--glow:rgba(68,136,255,.4);}
+[data-theme=matrix]{--bg:#000400;--surface:#000a00;--card:#001000;--primary:#00ff00;--accent:#00cc44;--text:#c0ffc0;--text2:#408040;--border:#004000;--shadow:0 0 30px rgba(0,255,0,.15);--glow:rgba(0,255,0,.5);}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);max-width:480px;margin:0 auto;display:flex;flex-direction:column;height:100dvh;transition:background .4s,color .3s;}
+
+/* animated star bg for galaxy/midnight/matrix */
+.stars-bg{display:none;position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+[data-theme=galaxy] .stars-bg,[data-theme=midnight] .stars-bg{display:block;}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle linear infinite;}
+@keyframes twinkle{0%,100%{opacity:.1;}50%{opacity:.9;}}
+
+/* matrix rain canvas */
+#matrixCanvas{display:none;position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.13;}
+[data-theme=matrix] #matrixCanvas{display:block;}
+
+/* fire/neon ambient glow body */
+[data-theme=fire] body::before,[data-theme=neon] body::before,[data-theme=galaxy] body::before{content:'';position:fixed;top:0;left:0;right:0;height:200px;background:radial-gradient(ellipse at 50% -20%,var(--glow),transparent 70%);pointer-events:none;z-index:0;}
+
+.app-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px;padding-bottom:90px;position:relative;z-index:1;}
+
+/* ── HEADER ── */
+.hdr{background:var(--surface);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);flex-shrink:0;z-index:80;position:relative;}
+[data-theme=neon] .hdr,[data-theme=galaxy] .hdr,[data-theme=fire] .hdr{box-shadow:0 2px 20px var(--glow);}
+.hdr-logo{display:flex;align-items:center;gap:9px;}
+.hdr-icon{font-size:26px;}
+.hdr-title{font-size:17px;font-weight:900;color:var(--primary);letter-spacing:-.5px;}
+[data-theme=neon] .hdr-title,[data-theme=galaxy] .hdr-title,[data-theme=matrix] .hdr-title{text-shadow:0 0 12px var(--primary);}
+.hdr-sub{font-size:10px;color:var(--text2);}
+.hdr-acts{display:flex;gap:2px;}
+.icon-btn{background:transparent;border:none;font-size:20px;cursor:pointer;padding:7px;border-radius:10px;transition:background .15s;color:var(--text);}
+.icon-btn:hover{background:var(--border);}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surface);border-top:1px solid var(--border);display:flex;padding:5px 0 env(safe-area-inset-bottom,5px);z-index:200;}
+[data-theme=neon] .bnav,[data-theme=galaxy] .bnav{box-shadow:0 -2px 20px var(--glow);}
+.bnav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;cursor:pointer;color:var(--text2);font-size:9px;font-weight:700;border:none;background:transparent;transition:color .2s;letter-spacing:.2px;text-transform:uppercase;}
+.bnav-item.active{color:var(--primary);}
+.bnav-item svg{width:20px;height:20px;}
+[data-theme=neon] .bnav-item.active,[data-theme=galaxy] .bnav-item.active{filter:drop-shadow(0 0 6px var(--primary));}
+
+/* ── VIEWS ── */
+.view{display:none;}.view.active{display:block;}
+
+/* ── CARDS ── */
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:11px;border:1px solid var(--border);box-shadow:var(--shadow);position:relative;}
+[data-theme=neon] .card,[data-theme=galaxy] .card,[data-theme=fire] .card,[data-theme=matrix] .card{border-color:var(--primary)22;}
+.sec{font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 17px;border-radius:11px;border:none;cursor:pointer;font-size:13px;font-weight:700;transition:all .16s;text-decoration:none;white-space:nowrap;font-family:var(--font);}
+.btn:active{transform:scale(.95);}
+.btn-P{background:var(--primary);color:#fff;}
+[data-theme=neon] .btn-P,[data-theme=galaxy] .btn-P,[data-theme=matrix] .btn-P{box-shadow:0 0 16px var(--glow);}
+.btn-G{background:#25D366;color:#fff;}
+.btn-D{background:#c0392b;color:#fff;}
+.btn-O{background:transparent;border:2px solid var(--primary);color:var(--primary);}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:7px;}
+.btn-W{width:100%;}
+
+/* ── FORMS ── */
+.fg{margin-bottom:12px;}
+.fl{display:block;font-size:10px;color:var(--text2);margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;}
+.fi,.fta{width:100%;padding:10px 13px;background:var(--surface);border:2px solid var(--border);border-radius:10px;color:var(--text);font-size:13px;outline:none;transition:border-color .2s;font-family:var(--font);}
+.fi:focus,.fta:focus{border-color:var(--primary);}
+.fta{resize:vertical;min-height:88px;line-height:1.5;}
+
+/* ── CODE BADGE ── */
+.code-badge{display:inline-flex;align-items:center;gap:7px;background:var(--primary)18;border:2px solid var(--primary)44;border-radius:10px;padding:8px 12px;font-family:monospace;font-size:15px;font-weight:900;color:var(--primary);letter-spacing:2px;cursor:pointer;transition:all .2s;word-break:break-all;}
+.code-badge:hover{background:var(--primary)30;}
+[data-theme=neon] .code-badge,[data-theme=galaxy] .code-badge,[data-theme=matrix] .code-badge{text-shadow:0 0 10px var(--primary);box-shadow:0 0 12px var(--glow);}
+
+/* ── PIN SCREEN ── */
+.pin-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;padding:24px;background:var(--bg);position:relative;overflow:hidden;}
+.pin-logo{font-size:64px;animation:float 3s ease-in-out infinite;position:relative;z-index:1;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.pin-title{font-size:28px;font-weight:900;color:var(--primary);margin:8px 0 3px;letter-spacing:-1px;position:relative;z-index:1;}
+[data-theme=neon] .pin-title,[data-theme=galaxy] .pin-title{text-shadow:0 0 20px var(--primary);}
+.pin-sub{color:var(--text2);margin-bottom:22px;font-size:12px;position:relative;z-index:1;}
+.pin-dots{display:flex;gap:13px;margin-bottom:22px;position:relative;z-index:1;}
+.pin-dot{width:16px;height:16px;border-radius:50%;border:3px solid var(--primary);transition:all .2s;}
+.pin-dot.on{background:var(--primary);transform:scale(1.2);box-shadow:0 0 10px var(--glow);}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:258px;position:relative;z-index:1;}
+.pk{aspect-ratio:1;border-radius:50%;border:2px solid var(--border);background:var(--card);color:var(--text);font-size:21px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.pk:active,.pk:hover{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 0 12px var(--glow);}
+.pin-err{color:#f44336;font-size:12px;margin-top:10px;min-height:16px;font-weight:700;position:relative;z-index:1;}
+.pin-hint{margin-top:16px;font-size:11px;color:var(--text2);text-align:center;position:relative;z-index:1;}
+
+/* ── HERO PANEL ── */
+.hero{border-radius:var(--r);padding:16px;margin-bottom:11px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--primary),var(--accent));opacity:.9;}
+[data-theme=neon] .hero::before,[data-theme=galaxy] .hero::before,[data-theme=matrix] .hero::before{opacity:1;}
+.hero-inner{position:relative;z-index:1;color:#fff;}
+.hero-title{font-size:11px;font-weight:800;opacity:.85;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;}
+.hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.hero-stat{text-align:center;background:rgba(255,255,255,.15);border-radius:10px;padding:10px 4px;}
+.hero-n{font-size:24px;font-weight:900;line-height:1;}
+.hero-l{font-size:9px;opacity:.85;margin-top:2px;text-transform:uppercase;letter-spacing:.4px;}
+.hero-bar{margin-top:11px;background:rgba(255,255,255,.25);border-radius:20px;height:5px;overflow:hidden;}
+.hero-fill{height:100%;background:#fff;border-radius:20px;transition:width .7s ease;}
+.hero-bar-lbl{font-size:10px;opacity:.85;margin-top:5px;}
+
+/* ── TYPE SELECTOR ── */
+.type-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px;}
+.type-btn{padding:8px 3px;border-radius:9px;border:2px solid var(--border);background:var(--card);color:var(--text2);cursor:pointer;font-size:10px;font-weight:700;text-align:center;transition:all .2s;text-transform:uppercase;letter-spacing:.3px;}
+.type-btn.active{border-color:var(--primary);color:var(--primary);background:var(--surface);}
+[data-theme=neon] .type-btn.active,[data-theme=galaxy] .type-btn.active{box-shadow:0 0 8px var(--glow);}
+.type-btn .ti{font-size:19px;display:block;margin-bottom:3px;}
+
+/* ── SLOT ── */
+.slot{background:var(--surface);border:3px solid var(--primary);border-radius:13px;padding:16px 13px;margin:11px 0;min-height:82px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+[data-theme=neon] .slot,[data-theme=galaxy] .slot,[data-theme=matrix] .slot{box-shadow:0 0 20px var(--glow);}
+.slot-glow{position:absolute;inset:0;background:radial-gradient(ellipse at center,var(--primary)18,transparent 70%);opacity:0;transition:opacity .5s;}
+.slot.lit .slot-glow{opacity:.22;}
+
+/* ── WINNER ── */
+.winner-wrap{text-align:center;padding:6px 0;}
+.trophy{font-size:60px;animation:bop .5s ease-in-out infinite alternate;display:inline-block;}
+@keyframes bop{from{transform:scale(1) rotate(-3deg);}to{transform:scale(1.1) rotate(3deg);}}
+.wname{font-size:24px;font-weight:900;color:var(--primary);margin:8px 0;}
+[data-theme=neon] .wname,[data-theme=galaxy] .wname{text-shadow:0 0 15px var(--primary);}
+.wcode{font-family:monospace;font-size:13px;color:var(--accent);font-weight:700;letter-spacing:2px;margin:4px 0;}
+.wdetail{font-size:12px;color:var(--text2);margin:2px 0;}
+.wbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
+@keyframes winner-in{from{transform:scale(.6);opacity:0;}to{transform:scale(1);opacity:1;}}
+.winner-anim{animation:winner-in .4s cubic-bezier(.34,1.56,.64,1) forwards;}
+
+/* ── CUSTOMERS ── */
+.search-bar{display:flex;align-items:center;gap:7px;background:var(--card);border:2px solid var(--border);border-radius:10px;padding:8px 12px;margin-bottom:11px;}
+.search-bar input{flex:1;background:transparent;border:none;color:var(--text);font-size:13px;outline:none;font-family:var(--font);}
+.ci{display:flex;align-items:flex-start;gap:9px;padding:11px;background:var(--card);border-radius:11px;margin-bottom:7px;border:1px solid var(--border);}
+.ava{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:#fff;flex-shrink:0;}
+.ci-info{flex:1;min-width:0;}
+.ci-name{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ci-det{font-size:11px;color:var(--text2);margin-top:1px;}
+.ci-code{font-family:monospace;font-size:10px;color:var(--primary);font-weight:700;letter-spacing:1.5px;margin-top:2px;}
+.ci-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0;}
+.ci-num{background:var(--primary);color:#fff;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;}
+[data-theme=neon] .ci-num,[data-theme=galaxy] .ci-num{box-shadow:0 0 8px var(--glow);}
+.ci-acts{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;}
+
+/* ── HISTORY ── */
+.hi{display:flex;align-items:flex-start;gap:8px;padding:10px 0;border-bottom:1px solid var(--border);}
+.hi:last-child{border:none;}
+.hi-icon{font-size:22px;flex-shrink:0;margin-top:1px;}
+.hi-info{flex:1;min-width:0;}
+.hi-name{font-weight:700;font-size:13px;}
+.hi-code{font-family:monospace;font-size:10px;color:var(--primary);font-weight:700;letter-spacing:1.5px;}
+.hi-sub{font-size:10px;color:var(--text2);margin-top:1px;}
+.hi-acts{display:flex;gap:3px;flex-shrink:0;}
+
+/* ── THEME GRID ── */
+.th-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.th-card{border-radius:11px;padding:8px;cursor:pointer;border:3px solid transparent;text-align:center;font-size:10px;font-weight:700;transition:all .2s;position:relative;overflow:hidden;}
+.th-card.active{border-color:var(--primary);}
+.th-prev{width:100%;aspect-ratio:1;border-radius:7px;margin-bottom:4px;position:relative;overflow:hidden;}
+.th-shine{position:absolute;inset:0;background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%);animation:shine 2.5s ease-in-out infinite;}
+@keyframes shine{0%{transform:translateX(-100%);}100%{transform:translateX(200%);}}
+
+/* ── SETTINGS ── */
+.srow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.srow:last-child{border:none;}
+.slabel{font-size:13px;font-weight:700;}
+.sdesc{font-size:10px;color:var(--text2);margin-top:2px;}
+.tog{position:relative;display:inline-block;width:46px;height:24px;}
+.tog input{display:none;}
+.tog-sl{position:absolute;inset:0;background:var(--border);border-radius:24px;cursor:pointer;transition:background .3s;}
+.tog-sl:before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:transform .3s;}
+.tog input:checked+.tog-sl{background:var(--primary);}
+.tog input:checked+.tog-sl:before{transform:translateX(22px);}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:400;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--surface);border-radius:20px 20px 0 0;padding:17px;width:100%;max-width:480px;border-top:1px solid var(--border);max-height:88dvh;overflow-y:auto;}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.modal-title{font-size:16px;font-weight:800;}
+
+/* ── VAR CHIPS ── */
+.var-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;}
+.var-chip{background:var(--border);border:none;color:var(--text);font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;cursor:pointer;font-family:var(--font);transition:background .15s;}
+.var-chip:hover{background:var(--primary);color:#fff;}
+
+/* ── DATA BACKUP SECTION ── */
+.backup-area{background:var(--surface);border:2px dashed var(--border);border-radius:12px;padding:16px;text-align:center;}
+.backup-area p{font-size:12px;color:var(--text2);margin-bottom:10px;}
+#importTA{display:none;}
+
+/* ── FAB ── */
+.fab{position:fixed;bottom:74px;right:15px;width:50px;height:50px;border-radius:50%;background:var(--primary);color:#fff;border:none;font-size:23px;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3);display:none;align-items:center;justify-content:center;z-index:150;transition:all .2s;}
+.fab:active{transform:scale(.88);}
+[data-theme=neon] .fab,[data-theme=galaxy] .fab,[data-theme=matrix] .fab{box-shadow:0 0 20px var(--glow);}
+
+/* ── CONFETTI ── */
+.conf-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:900;}
+.conf{position:absolute;top:-12px;border-radius:2px;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:32px 16px;color:var(--text2);}
+.empty-icon{font-size:42px;margin-bottom:7px;}
+
+/* ── NOTICE ── */
+.notice{display:flex;align-items:flex-start;gap:8px;background:var(--primary)14;border:1px solid var(--primary)44;border-radius:9px;padding:10px 11px;margin-bottom:11px;font-size:12px;color:var(--text2);}
+
+/* ── SCROLL ── */
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* ── TV MODE ── */
+@keyframes tvScroll{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+@keyframes tvSpin{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+@keyframes tvBounce{from{transform:scale(1) translateY(0);}to{transform:scale(1.08) translateY(-12px);}}
+@keyframes tvFadeIn{from{opacity:0;transform:scale(.7) translateY(40px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.tv-type-btn{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);padding:10px 22px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;font-family:var(--font);}
+.tv-type-btn.active{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.6);color:#fff;}
+.tv-participant-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:50px;padding:8px 18px;font-size:15px;font-weight:700;color:#fff;white-space:nowrap;}
+.tv-num-badge{background:rgba(255,255,255,.2);border-radius:20px;padding:2px 10px;font-size:12px;}
+/* ── COPY TOAST ── */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--primary);color:#fff;padding:8px 18px;border-radius:20px;font-size:12px;font-weight:700;opacity:0;transition:all .3s;z-index:500;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- Stars background (galaxy/midnight) -->
+<div class="stars-bg" id="starsBg"></div>
+<!-- Matrix canvas -->
+<canvas id="matrixCanvas"></canvas>
+
+<!-- ══════════════ PIN ══════════════ -->
+<div id="pin-screen" class="pin-wrap">
+  <div class="pin-logo">🎰</div>
+  <div class="pin-title">SorteioPRO</div>
+  <div class="pin-sub">Sistema Inteligente de Sorteios</div>
+  <div class="pin-dots">
+    <div class="pin-dot" id="d0"></div><div class="pin-dot" id="d1"></div>
+    <div class="pin-dot" id="d2"></div><div class="pin-dot" id="d3"></div>
+  </div>
+  <div class="pin-pad">
+    <button class="pk" onclick="PP('1')">1</button><button class="pk" onclick="PP('2')">2</button><button class="pk" onclick="PP('3')">3</button>
+    <button class="pk" onclick="PP('4')">4</button><button class="pk" onclick="PP('5')">5</button><button class="pk" onclick="PP('6')">6</button>
+    <button class="pk" onclick="PP('7')">7</button><button class="pk" onclick="PP('8')">8</button><button class="pk" onclick="PP('9')">9</button>
+    <button class="pk" onclick="PP('del')" style="font-size:17px;">⌫</button>
+    <button class="pk" onclick="PP('0')">0</button>
+    <button class="pk" onclick="skipLogin()" style="font-size:10px;color:var(--text2);">Pular</button>
+  </div>
+  <div id="pin-err" class="pin-err"></div>
+  <div class="pin-hint">PIN Admin padrão: <strong>1234</strong></div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app" style="display:none;flex-direction:column;height:100dvh;overflow:hidden;">
+
+  <!-- Header -->
+  <div class="hdr">
+    <div class="hdr-logo">
+      <span class="hdr-icon">🎰</span>
+      <div>
+        <div class="hdr-title" id="appNameHdr">SorteioPRO</div>
+        <div class="hdr-sub" id="adminBadge"></div>
+      </div>
+    </div>
+    <div class="hdr-acts">
+      <button class="icon-btn" onclick="openThModal()" title="Temas">🎨</button>
+      <button class="icon-btn" onclick="doLogout()" title="Sair">🔐</button>
+    </div>
+  </div>
+
+  <div class="app-body">
+
+    <!-- ── HOME ── -->
+    <div id="v-home" class="view active">
+
+      <!-- Hero -->
+      <div class="hero">
+        <div class="hero-inner">
+          <div class="hero-title">📊 Painel de Participação ao Vivo</div>
+          <div class="hero-grid">
+            <div class="hero-stat"><div class="hero-n" id="hTot">0</div><div class="hero-l">Cadastrados</div></div>
+            <div class="hero-stat"><div class="hero-n" id="hComp">0</div><div class="hero-l">Concorrendo</div></div>
+            <div class="hero-stat"><div class="hero-n" id="hDrw">0</div><div class="hero-l">Sorteios</div></div>
+          </div>
+          <div class="hero-bar"><div class="hero-fill" id="heroFill" style="width:0%"></div></div>
+          <div class="hero-bar-lbl" id="heroLbl">Nenhum sorteio realizado ainda</div>
+        </div>
+      </div>
+
+      <!-- Lottery -->
+      <div class="card">
+        <div class="sec">🎯 Realizar Sorteio</div>
+        <div class="type-sel">
+          <div class="type-btn active" data-t="name" onclick="selType('name')"><span class="ti">🔤</span>Por Nome</div>
+          <div class="type-btn" data-t="number" onclick="selType('number')"><span class="ti">🔢</span>Por Número</div>
+          <div class="type-btn" data-t="contact" onclick="selType('contact')"><span class="ti">📞</span>Contato</div>
+        </div>
+        <div class="slot" id="slot">
+          <div class="slot-glow"></div>
+          <span style="color:var(--text2);font-size:13px;">Pressione SORTEAR para iniciar</span>
+        </div>
+        <button class="btn btn-P btn-W" id="lotBtn" onclick="doLottery()" style="font-size:15px;padding:14px;">🎲 SORTEAR AGORA</button>
+      </div>
+
+      <!-- Winner -->
+      <div class="card" id="winCard" style="display:none;">
+        <div class="winner-wrap winner-anim">
+          <div class="trophy">🏆</div>
+          <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-top:4px;">✨ GANHADOR ✨</div>
+          <div class="wname" id="wName"></div>
+          <div class="wcode" id="wCode"></div>
+          <div class="wdetail" id="wPhone"></div>
+          <div class="wdetail" id="wAddr"></div>
+          <div class="wdetail" id="wNum"></div>
+          <div class="wbtns">
+            <a id="waBtn" href="#" target="_blank" class="btn btn-G" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+              WhatsApp
+            </a>
+            <button class="btn btn-O btn-sm" onclick="resetLot()">↺ Novo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="card">
+        <div class="sec">📋 Histórico de Ganhadores</div>
+        <div id="histList"></div>
+      </div>
+    </div>
+
+    <!-- ── CUSTOMERS ── -->
+    <div id="v-customers" class="view">
+      <div class="search-bar">
+        <span>🔍</span>
+        <input id="srch" type="text" placeholder="Buscar nome, telefone, código..." oninput="filterC()">
+      </div>
+      <div id="cList"></div>
+    </div>
+
+    <!-- ── ADD/EDIT ── -->
+    <div id="v-add" class="view">
+      <div class="card">
+        <div class="sec" id="formTitle">➕ Novo Cliente</div>
+        <div class="fg"><label class="fl">Nome Completo *</label><input type="text" class="fi" id="fName" placeholder="Ex: Maria da Silva"></div>
+        <div class="fg"><label class="fl">Telefone / WhatsApp *</label><input type="tel" class="fi" id="fPhone" placeholder="Ex: (11) 99999-8888" oninput="fmtPhone(this)"></div>
+        <div class="fg"><label class="fl">Endereço</label><input type="text" class="fi" id="fAddr" placeholder="Ex: Rua das Flores, 123 — SP"></div>
+        <div class="fg"><label class="fl">Número da Sorte (vazio = automático)</label><input type="number" class="fi" id="fNum" placeholder="Gerado automaticamente"></div>
+        <div class="fg">
+          <label class="fl">Código de Sorteio</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <div class="code-badge" id="codePreview" onclick="copyCode()" title="Clique para copiar">—</div>
+            <button class="btn btn-O btn-sm" onclick="regenCode()" type="button">🔄 Novo</button>
+          </div>
+          <div style="font-size:10px;color:var(--text2);margin-top:5px;">Gerado automaticamente — clique no código para copiar</div>
+        </div>
+        <input type="hidden" id="fId">
+        <input type="hidden" id="fCode">
+        <div style="display:flex;gap:8px;margin-top:5px;">
+          <button class="btn btn-P" style="flex:1;" onclick="saveC()">💾 Salvar</button>
+          <button class="btn btn-O" onclick="goView('customers')">✕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div id="v-settings" class="view">
+      <div class="card">
+        <div class="sec">⚙️ Configurações</div>
+        <div class="srow">
+          <div><div class="slabel">Nome do App</div><div class="sdesc">Título exibido no topo</div></div>
+          <input type="text" class="fi" id="sAppName" style="width:120px;padding:6px 10px;font-size:12px;" value="SorteioPRO" onchange="saveSets()">
+        </div>
+        <div class="srow">
+          <div><div class="slabel">🔐 Alterar PIN</div><div class="sdesc">4 dígitos numéricos</div></div>
+          <button class="btn btn-O btn-sm" onclick="changePIN()">Alterar</button>
+        </div>
+        <div class="srow">
+          <div><div class="slabel">Acesso Público</div><div class="sdesc">Ver sorteio sem login</div></div>
+          <label class="tog"><input type="checkbox" id="sPub" onchange="saveSets()" checked><span class="tog-sl"></span></label>
+        </div>
+        <div class="srow">
+          <div><div class="slabel">Permitir Repetição</div><div class="sdesc">Mesmo cliente pode ganhar de novo</div></div>
+          <label class="tog"><input type="checkbox" id="sRep" onchange="saveSets()"><span class="tog-sl"></span></label>
+        </div>
+        <div class="srow">
+          <div><div class="slabel">Aviso Automático WhatsApp</div><div class="sdesc">Boas-vindas ao cadastrar</div></div>
+          <label class="tog"><input type="checkbox" id="sAutoWa" onchange="saveSets()" checked><span class="tog-sl"></span></label>
+        </div>
+        <div class="srow">
+          <div><div class="slabel">Prefixo do Código</div><div class="sdesc">Ex: SORT, RIFA, PROMO</div></div>
+          <input type="text" class="fi" id="sCodePrefix" style="width:90px;padding:6px 10px;font-size:12px;text-transform:uppercase;" value="SORT" maxlength="6" onchange="saveSets()" oninput="this.value=this.value.toUpperCase()">
+        </div>
+      </div>
+
+      <!-- MESSAGES -->
+      <div class="card">
+        <div class="sec">💬 Mensagens Personalizadas</div>
+        <div class="fg">
+          <label class="fl">🏆 Mensagem para o Ganhador</label>
+          <div class="var-chips" id="vc1"></div>
+          <textarea class="fta" id="msgWinner" oninput="saveSets()"></textarea>
+        </div>
+        <div class="fg" style="margin-bottom:0;">
+          <label class="fl">👋 Boas-Vindas (novo cadastro)</label>
+          <div class="var-chips" id="vc2"></div>
+          <textarea class="fta" id="msgWelcome" oninput="saveSets()"></textarea>
+        </div>
+      </div>
+
+      <!-- THEMES -->
+      <div class="card">
+        <div class="sec">🎨 Temas Visuais</div>
+        <p style="font-size:11px;color:var(--text2);margin-bottom:10px;">12 temas disponíveis — alguns com efeitos especiais ✨</p>
+        <div class="th-grid" id="themeGridSettings"></div>
+      </div>
+
+      <!-- BACKUP -->
+      <div class="card">
+        <div class="sec">💾 Guardar / Restaurar Dados</div>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Exporte um backup completo com todos os clientes, histórico e configurações. Importe para restaurar em outro dispositivo.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn btn-P btn-W" onclick="exportBackup()">📤 Exportar Backup Completo (.json)</button>
+          <button class="btn btn-O btn-W" onclick="exportCSV()">📊 Exportar Clientes (.csv)</button>
+          <div class="backup-area">
+            <p>Para restaurar, selecione o arquivo de backup .json</p>
+            <button class="btn btn-O btn-W" onclick="document.getElementById('importFile').click()">📥 Importar Backup</button>
+            <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importBackup(this)">
+          </div>
+          <button class="btn btn-D btn-W" style="margin-top:4px;" onclick="resetAll()">⚠️ Apagar Todos os Dados</button>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:16px 12px 20px;font-size:11px;line-height:2;border-top:1px solid var(--border);margin-top:4px;">
+        <div style="color:var(--primary);font-weight:900;font-size:13px;letter-spacing:.5px;">SorteioPRO v4.0</div>
+        <div style="color:var(--text2);">Sistema Inteligente de Sorteios</div>
+        <div style="margin-top:10px;padding:12px;background:var(--card);border-radius:12px;border:1px solid var(--border);">
+          <div style="color:var(--primary);font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:1px;">🏢 JD INTERPRISE PROJECT</div>
+          <div style="color:var(--text);font-weight:600;font-size:12px;margin-top:3px;">Criador: Jailton A. Silva</div>
+          <a href="tel:+5511955871438" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;color:var(--primary);font-size:12px;font-weight:700;text-decoration:none;">📞 (11) 95587-1438</a>
+        </div>
+        <div style="color:var(--text2);margin-top:8px;font-size:10px;"><span id="adminInfo"></span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="fab" id="fabBtn" onclick="fabAct()">+</button>
+
+  <nav class="bnav">
+    <button class="bnav-item active" data-v="home" onclick="goView('home')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>Início
+    </button>
+    <button class="bnav-item" data-v="customers" onclick="goView('customers')" id="navC">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>Clientes
+    </button>
+    <button class="bnav-item" data-v="settings" onclick="goView('settings')" id="navS">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>Config
+    </button>
+  </nav>
+</div>
+
+<!-- Theme Modal -->
+<div id="thModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-title">🎨 Escolha o Tema</div>
+      <button onclick="closeThModal()" style="background:transparent;border:none;font-size:22px;cursor:pointer;color:var(--text);">✕</button>
+    </div>
+    <p style="font-size:11px;color:var(--text2);margin-bottom:10px;">12 temas — alguns com efeitos especiais de brilho e animação ✨</p>
+    <div class="th-grid" id="themeGridModal"></div>
+  </div>
+</div>
+
+<!-- Edit Hist Modal -->
+<div id="editHistModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-title">✏️ Editar Registro</div>
+      <button onclick="closeEditHistModal()" style="background:transparent;border:none;font-size:22px;cursor:pointer;color:var(--text);">✕</button>
+    </div>
+    <div class="fg"><label class="fl">Nome</label><input type="text" class="fi" id="ehName"></div>
+    <div class="fg"><label class="fl">Telefone</label><input type="tel" class="fi" id="ehPhone"></div>
+    <div class="fg" style="margin-bottom:0;"><label class="fl">Observação</label><input type="text" class="fi" id="ehNote" placeholder="Ex: Prêmio entregue ✓"></div>
+    <input type="hidden" id="ehId">
+    <div style="display:flex;gap:8px;margin-top:13px;">
+      <button class="btn btn-P" style="flex:1;" onclick="saveHistEdit()">💾 Salvar</button>
+      <button class="btn btn-O" onclick="closeEditHistModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- WA Welcome Modal -->
+<div id="waWelcomeModal" class="modal-overlay">
+  <div class="modal-box" style="text-align:center;">
+    <div style="font-size:50px;margin-bottom:6px;">🎉</div>
+    <div class="modal-title" style="margin-bottom:5px;">Cliente Cadastrado!</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:13px;">Deseja enviar a mensagem de boas-vindas com o código de sorteio via WhatsApp?</div>
+    <div style="background:var(--card);border-radius:9px;padding:11px;margin-bottom:14px;font-size:12px;text-align:left;white-space:pre-wrap;border:1px solid var(--border);line-height:1.6;" id="waWelcomePreviewMsg"></div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <a id="waWelcomeLink" href="#" target="_blank" class="btn btn-G" rel="noopener" onclick="closeWaWelcomeModal()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Enviar WhatsApp
+      </a>
+      <button class="btn btn-O" onclick="closeWaWelcomeModal()">Agora não</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ TV MODE OVERLAY ══════ -->
+<div id="tvOverlay" style="display:none;position:fixed;inset:0;z-index:2000;flex-direction:column;overflow:hidden;">
+  <canvas id="tvParticles" style="position:absolute;inset:0;pointer-events:none;"></canvas>
+
+  <!-- Top bar -->
+  <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:16px 28px 8px;flex-shrink:0;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <span style="font-size:36px;">🎰</span>
+      <div>
+        <div id="tvAppName" style="font-size:24px;font-weight:900;color:#fff;letter-spacing:-1px;">SorteioPRO</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.5);">Sistema Inteligente de Sorteios · JD INTERPRISE PROJECT</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <div id="tvClock" style="font-size:20px;font-weight:700;color:rgba(255,255,255,.65);font-family:monospace;"></div>
+      <button onclick="closeTVMode()" style="background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer;">&#x2715; Fechar</button>
+    </div>
+  </div>
+
+  <!-- IDLE -->
+  <div id="tvIdle" style="position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;">
+    <div id="tvStats" style="display:flex;gap:16px;margin-bottom:24px;">
+      <div style="text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 24px;">
+        <div id="tvTot" style="font-size:38px;font-weight:900;color:#fff;">0</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Cadastrados</div>
+      </div>
+      <div style="text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 24px;">
+        <div id="tvComp" style="font-size:38px;font-weight:900;">0</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Concorrendo</div>
+      </div>
+      <div style="text-align:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 24px;">
+        <div id="tvDrws" style="font-size:38px;font-weight:900;">0</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:1px;margin-top:2px;">Sorteios</div>
+      </div>
+    </div>
+    <!-- Carousel -->
+    <div style="width:100%;max-width:800px;margin-bottom:24px;overflow:hidden;">
+      <div style="font-size:11px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:2px;text-align:center;margin-bottom:10px;">⭐ Participantes ⭐</div>
+      <div style="overflow:hidden;height:48px;position:relative;mask-image:linear-gradient(to right,transparent,black 10%,black 90%,transparent);">
+        <div id="tvCarousel" style="position:absolute;white-space:nowrap;display:flex;gap:12px;"></div>
+      </div>
+    </div>
+    <!-- Type selector -->
+    <div style="display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap;justify-content:center;">
+      <button class="tv-type-btn active" data-t="name" onclick="tvSelType('name')">🔤 Por Nome</button>
+      <button class="tv-type-btn" data-t="number" onclick="tvSelType('number')">🔢 Por Número</button>
+      <button class="tv-type-btn" data-t="contact" onclick="tvSelType('contact')">📞 Por Contato</button>
+    </div>
+    <!-- Draw button -->
+    <button id="tvDrawBtn" onclick="tvDraw()" style="font-size:22px;font-weight:900;padding:20px 56px;border-radius:18px;border:none;cursor:pointer;letter-spacing:.5px;transition:all .2s;">
+      🎲 REALIZAR SORTEIO
+    </button>
+    <div style="margin-top:12px;font-size:11px;color:rgba(255,255,255,.35);">Tecla <strong style="color:rgba(255,255,255,.6);">ESPAÇO</strong> ou <strong style="color:rgba(255,255,255,.6);">ENTER</strong> para sortear &nbsp;·&nbsp; <strong style="color:rgba(255,255,255,.6);">ESC</strong> para fechar</div>
+  </div>
+
+  <!-- DRAWING -->
+  <div id="tvDrawing" style="display:none;position:relative;z-index:2;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:16px;">
+    <div style="font-size:14px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:3px;margin-bottom:16px;">🎲 Sorteando...</div>
+    <div style="font-size:80px;animation:tvSpin .2s linear infinite;">🎰</div>
+    <div id="tvSlot" style="margin-top:20px;font-size:48px;font-weight:900;color:#fff;text-align:center;min-height:72px;padding:0 32px;text-shadow:0 0 40px currentColor;transition:color .05s;"></div>
+    <div style="margin-top:18px;width:280px;height:4px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;">
+      <div id="tvProgressFill" style="height:100%;width:0%;border-radius:4px;background:#fff;transition:width .08s;"></div>
+    </div>
+  </div>
+
+  <!-- WINNER -->
+  <div id="tvWinner" style="display:none;position:relative;z-index:2;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;">
+    <div style="font-size:100px;animation:tvBounce .4s ease-in-out infinite alternate;">🏆</div>
+    <div style="font-size:16px;color:rgba(255,255,255,.65);text-transform:uppercase;letter-spacing:4px;margin:8px 0;">✨ GANHADOR DO SORTEIO ✨</div>
+    <div id="tvWinName" style="font-size:64px;font-weight:900;color:#fff;line-height:1.1;margin:6px 0;"></div>
+    <div id="tvWinCode" style="font-size:20px;font-family:monospace;font-weight:700;letter-spacing:4px;margin:4px 0;"></div>
+    <div id="tvWinPhone" style="font-size:18px;color:rgba(255,255,255,.65);margin:3px 0;"></div>
+    <div id="tvWinNum" style="font-size:16px;color:rgba(255,255,255,.45);margin:3px 0;"></div>
+    <div style="display:flex;gap:14px;margin-top:24px;flex-wrap:wrap;justify-content:center;">
+      <a id="tvWaBtn" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:9px;background:#25D366;color:#fff;padding:14px 28px;border-radius:14px;font-size:17px;font-weight:800;text-decoration:none;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Avisar pelo WhatsApp
+      </a>
+      <button onclick="tvReset()" style="background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);color:#fff;padding:14px 28px;border-radius:14px;font-size:17px;font-weight:800;cursor:pointer;">↺ Novo Sorteio</button>
+    </div>
+  </div>
+
+  <!-- Credit bar -->
+  <div style="position:relative;z-index:2;text-align:center;padding:8px;font-size:10px;color:rgba(255,255,255,.25);flex-shrink:0;">
+    SorteioPRO &middot; JD INTERPRISE PROJECT &middot; Criador: Jailton A. Silva &middot; (11) 95587-1438
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+<!-- Confetti -->
+<div class="conf-wrap" id="confWrap"></div>
+
+<script>
+// ═══════════════════════════════════════
+// DEFAULTS
+// ═══════════════════════════════════════
+const DEF_MSG_WINNER=`🎉 *Parabéns, {nome}!* 🏆\n\nVocê foi SORTEADO(A)!\n\n🎫 Número da Sorte: *#{numero}*\n🔑 Código: *{codigo}*\n📞 Contato: {telefone}\n\nEntre em contato para retirar seu prêmio! 🎁`;
+const DEF_MSG_WELCOME=`👋 Olá, *{nome}*! Bem-vindo(a)!\n\nVocê está inscrito(a) no sorteio! 🎰\n\n🎫 Número da Sorte: *#{numero}*\n🔑 Código Único: *{codigo}*\n\nGuarde seu código — ele é seu comprovante! 🍀`;
+
+let DB={
+  customers:[],history:[],
+  settings:{pin:'1234',theme:'dark',appName:'SorteioPRO',publicAccess:true,allowRepeat:false,draws:0,autoWaWelcome:true,codePrefix:'SORT',msgWinner:DEF_MSG_WINNER,msgWelcome:DEF_MSG_WELCOME}
+};
+let isAdmin=false,curPin='',drawing=false,lType='name',editId=null,pendingCode='';
+
+// ═══════════════════════════════════════
+// DB
+// ═══════════════════════════════════════
+function loadDB(){try{const s=localStorage.getItem('sp4_db');if(s){const p=JSON.parse(s);DB={...DB,...p,settings:{...DB.settings,...p.settings}};}}catch(e){}}
+function saveDB(){localStorage.setItem('sp4_db',JSON.stringify(DB));}
+
+// ═══════════════════════════════════════
+// CODE GENERATOR
+// ═══════════════════════════════════════
+function genCode(){
+  const prefix=(DB.settings.codePrefix||'SORT').toUpperCase();
+  const yr=new Date().getFullYear().toString().slice(-2);
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let rnd='';for(let i=0;i<5;i++)rnd+=chars[Math.floor(Math.random()*chars.length)];
+  return `${prefix}-${yr}-${rnd}`;
+}
+
+function regenCode(){
+  pendingCode=genCode();
+  document.getElementById('codePreview').textContent=pendingCode;
+  document.getElementById('fCode').value=pendingCode;
+}
+
+function copyCode(){
+  const code=document.getElementById('codePreview').textContent;
+  if(code==='—')return;
+  navigator.clipboard?.writeText(code).catch(()=>{});
+  showToast('📋 Código copiado: '+code);
+}
+
+// ═══════════════════════════════════════
+// MSG VARS
+// ═══════════════════════════════════════
+const MSG_VARS=[
+  {v:'{nome}',l:'Nome'},{v:'{numero}',l:'Nº Sorte'},{v:'{codigo}',l:'Código'},
+  {v:'{telefone}',l:'Telefone'},{v:'{endereco}',l:'Endereço'},{v:'{appnome}',l:'App'},
+];
+
+function buildMsg(tpl,c){
+  return tpl
+    .replace(/{nome}/g,c.name||'').replace(/{numero}/g,c.number||'')
+    .replace(/{codigo}/g,c.code||'').replace(/{telefone}/g,c.phone||'')
+    .replace(/{endereco}/g,c.address||'').replace(/{appnome}/g,DB.settings.appName||'SorteioPRO');
+}
+
+function buildVarChips(){
+  ['vc1','vc2'].forEach((cid,i)=>{
+    const ta=document.getElementById(i===0?'msgWinner':'msgWelcome');
+    document.getElementById(cid).innerHTML=MSG_VARS.map(v=>`<button class="var-chip" onclick="insertVar('${v.v}','${i===0?'msgWinner':'msgWelcome'}')">${v.l}</button>`).join('');
+  });
+}
+
+function insertVar(variable,taId){
+  const ta=document.getElementById(taId);
+  const s=ta.selectionStart,e=ta.selectionEnd;
+  ta.value=ta.value.slice(0,s)+variable+ta.value.slice(e);
+  ta.selectionStart=ta.selectionEnd=s+variable.length;
+  ta.focus();saveSets();
+}
+
+// ═══════════════════════════════════════
+// PIN / AUTH
+// ═══════════════════════════════════════
+function PP(k){
+  const err=document.getElementById('pin-err');err.textContent='';
+  if(k==='del'){curPin=curPin.slice(0,-1);}
+  else{if(curPin.length>=4)return;curPin+=k;}
+  for(let i=0;i<4;i++)document.getElementById('d'+i).classList.toggle('on',i<curPin.length);
+  if(curPin.length===4){
+    setTimeout(()=>{
+      if(curPin===DB.settings.pin){isAdmin=true;enterApp();}
+      else{err.textContent='❌ PIN incorreto. Tente novamente!';curPin='';for(let i=0;i<4;i++)document.getElementById('d'+i).classList.remove('on');}
+    },110);
+  }
+}
+function skipLogin(){
+  if(DB.settings.publicAccess===false){document.getElementById('pin-err').textContent='Acesso público desativado.';return;}
+  isAdmin=false;enterApp();
+}
+function enterApp(){
+  document.getElementById('pin-screen').style.display='none';
+  const app=document.getElementById('app');app.style.display='flex';
+  document.getElementById('adminBadge').textContent=isAdmin?'👑 Administrador':'';
+  document.getElementById('adminInfo').textContent=isAdmin?'Sessão de Administrador ativa':'';
+  document.getElementById('fabBtn').style.display=isAdmin?'flex':'none';
+  document.getElementById('navC').style.display=isAdmin?'flex':'none';
+  document.getElementById('navS').style.display=isAdmin?'flex':'none';
+  document.getElementById('sAppName').value=DB.settings.appName;
+  document.getElementById('appNameHdr').textContent=DB.settings.appName;
+  document.getElementById('sPub').checked=DB.settings.publicAccess!==false;
+  document.getElementById('sRep').checked=!!DB.settings.allowRepeat;
+  document.getElementById('sAutoWa').checked=DB.settings.autoWaWelcome!==false;
+  document.getElementById('sCodePrefix').value=DB.settings.codePrefix||'SORT';
+  document.getElementById('msgWinner').value=DB.settings.msgWinner||DEF_MSG_WINNER;
+  document.getElementById('msgWelcome').value=DB.settings.msgWelcome||DEF_MSG_WELCOME;
+  applyTheme(DB.settings.theme);buildVarChips();updStats();renderHist();
+}
+function doLogout(){
+  isAdmin=false;curPin='';
+  document.getElementById('app').style.display='none';
+  document.getElementById('pin-screen').style.display='flex';
+  for(let i=0;i<4;i++)document.getElementById('d'+i).classList.remove('on');
+  document.getElementById('pin-err').textContent='';
+}
+
+// ═══════════════════════════════════════
+// VIEWS
+// ═══════════════════════════════════════
+function goView(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('v-'+v).classList.add('active');
+  document.querySelector(`[data-v="${v}"]`)?.classList.add('active');
+  const fab=document.getElementById('fabBtn');
+  if(v==='customers'&&isAdmin){fab.style.display='flex';fab.textContent='+';}
+  else if(v==='home'&&isAdmin){fab.style.display='flex';fab.textContent='👥';}
+  else{fab.style.display='none';}
+  document.querySelector('.app-body').scrollTop=0;
+  if(v==='customers')renderC();
+  if(v==='settings'){renderThG('themeGridSettings');}
+  updStats();
+}
+function fabAct(){const av=document.querySelector('.view.active')?.id;if(av==='v-customers')openForm();else goView('customers');}
+
+// ═══════════════════════════════════════
+// CUSTOMERS
+// ═══════════════════════════════════════
+function nextNum(){const ns=DB.customers.map(c=>c.number||0);return ns.length?Math.max(...ns)+1:1;}
+
+function openForm(id=null){
+  editId=id;
+  ['fName','fPhone','fAddr','fNum'].forEach(x=>document.getElementById(x).value='');
+  document.getElementById('fId').value=id||'';
+  document.getElementById('formTitle').textContent=id?'✏️ Editar Cliente':'➕ Novo Cliente';
+  if(id){
+    const c=DB.customers.find(x=>x.id===id);
+    if(c){
+      document.getElementById('fName').value=c.name;
+      document.getElementById('fPhone').value=c.phone;
+      document.getElementById('fAddr').value=c.address||'';
+      document.getElementById('fNum').value=c.number||'';
+      pendingCode=c.code||genCode();
+    }
+  } else {
+    pendingCode=genCode();
+  }
+  document.getElementById('codePreview').textContent=pendingCode;
+  document.getElementById('fCode').value=pendingCode;
+  goView('add');
+}
+
+function saveC(){
+  const name=document.getElementById('fName').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  const addr=document.getElementById('fAddr').value.trim();
+  const numv=document.getElementById('fNum').value.trim();
+  const code=document.getElementById('fCode').value||genCode();
+  if(!name){alert('Nome é obrigatório!');return;}
+  if(!phone){alert('Telefone é obrigatório!');return;}
+  const id=editId||Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const number=numv?parseInt(numv):nextNum();
+  const isNew=!editId;
+  if(editId){const i=DB.customers.findIndex(c=>c.id===editId);if(i!==-1)DB.customers[i]={id,name,phone,address:addr,number,code};}
+  else DB.customers.push({id,name,phone,address:addr,number,code,createdAt:new Date().toISOString()});
+  saveDB();updStats();
+  if(isNew&&DB.settings.autoWaWelcome!==false){
+    const c={name,phone,address:addr,number,code};
+    const msg=buildMsg(DB.settings.msgWelcome||DEF_MSG_WELCOME,c);
+    const ph=phone.replace(/\D/g,'');
+    document.getElementById('waWelcomePreviewMsg').textContent=msg;
+    document.getElementById('waWelcomeLink').href=`https://wa.me/55${ph}?text=${encodeURIComponent(msg)}`;
+    document.getElementById('waWelcomeModal').classList.add('open');
+  } else {goView('customers');}
+}
+function closeWaWelcomeModal(){document.getElementById('waWelcomeModal').classList.remove('open');goView('customers');}
+
+function delC(id){
+  if(!confirm('Remover este cliente?'))return;
+  DB.customers=DB.customers.filter(c=>c.id!==id);saveDB();updStats();renderC();
+}
+
+function fmtPhone(inp){
+  let v=inp.value.replace(/\D/g,'');
+  if(v.length>11)v=v.slice(0,11);
+  if(v.length>6)v=`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`;
+  else if(v.length>2)v=`(${v.slice(0,2)}) ${v.slice(2)}`;
+  inp.value=v;
+}
+
+function renderC(list){
+  const cs=list??DB.customers;
+  const el=document.getElementById('cList');
+  if(!cs.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">👥</div><div>Nenhum cliente cadastrado</div>${isAdmin?`<button class="btn btn-P" style="margin-top:10px;" onclick="openForm()">+ Adicionar Cliente</button>`:''}</div>`;
+    return;
+  }
+  el.innerHTML=cs.map(c=>`
+    <div class="ci">
+      <div class="ava" style="background:${strCol(c.name)}">${c.name.charAt(0).toUpperCase()}</div>
+      <div class="ci-info">
+        <div class="ci-name">${esc(c.name)}</div>
+        <div class="ci-det">📞 ${esc(c.phone)}</div>
+        ${c.address?`<div class="ci-det">📍 ${esc(c.address)}</div>`:''}
+        <div class="ci-code" onclick="navigator.clipboard?.writeText('${c.code||''}');showToast('Código copiado!');" title="Clique para copiar">🔑 ${c.code||'—'}</div>
+        ${isAdmin?`<div class="ci-acts">
+          <button class="btn btn-O btn-sm" onclick="openForm('${c.id}')">✏️</button>
+          <button class="btn btn-D btn-sm" onclick="delC('${c.id}')">🗑️</button>
+          <button class="btn btn-G btn-sm" onclick="sendWaWelcome('${c.id}')">📱 WA</button>
+        </div>`:''}
+      </div>
+      <div class="ci-right"><span class="ci-num">#${c.number}</span></div>
+    </div>`).join('');
+}
+
+function sendWaWelcome(id){
+  const c=DB.customers.find(x=>x.id===id);if(!c)return;
+  const msg=buildMsg(DB.settings.msgWelcome||DEF_MSG_WELCOME,c);
+  window.open(`https://wa.me/55${c.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+function filterC(){
+  const q=document.getElementById('srch').value.toLowerCase();
+  renderC(DB.customers.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q)||(c.address||'').toLowerCase().includes(q)||String(c.number).includes(q)||(c.code||'').toLowerCase().includes(q)));
+}
+
+function strCol(s){const cols=['#6c63ff','#ff6584','#00aadd','#44bb44','#ffc200','#ff7c00','#e040fb','#26c6da','#c850f0','#ff4500'];let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))%1e4;return cols[Math.abs(h)%cols.length];}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ═══════════════════════════════════════
+// LOTTERY
+// ═══════════════════════════════════════
+function selType(t){lType=t;document.querySelectorAll('.type-btn').forEach(b=>b.classList.toggle('active',b.dataset.t===t));}
+
+function getLabel(c){
+  if(lType==='name')return c.name;
+  if(lType==='number')return `#${c.number} — ${c.name}`;
+  return c.phone;
+}
+
+function doLottery(){
+  if(drawing)return;
+  const pool=DB.settings.allowRepeat?DB.customers:DB.customers.filter(c=>!DB.history.some(h=>h.id===c.id));
+  if(!pool.length){if(!DB.customers.length)alert('Nenhum cliente cadastrado!');else alert('Todos os clientes já foram sorteados!\nAtive "Permitir Repetição" nas configurações.');return;}
+  drawing=true;
+  document.getElementById('winCard').style.display='none';
+  document.getElementById('lotBtn').textContent='⏳ Sorteando...';
+  const slot=document.getElementById('slot');slot.classList.add('lit');
+  const shuffled=[...pool].sort(()=>Math.random()-.5);
+  let rounds=25+Math.floor(Math.random()*20),delay=42,idx=0;
+  const tick=()=>{
+    const c=shuffled[idx%shuffled.length];
+    slot.innerHTML=`<div class="slot-glow"></div><div style="font-size:${lType==='contact'?'15px':'18px'};font-weight:800;color:var(--primary);text-align:center;">${esc(getLabel(c))}</div>`;
+    idx++;rounds--;
+    if(rounds>0){delay=Math.min(delay+9,360);setTimeout(tick,delay);}
+    else setTimeout(()=>announceW(shuffled[idx%shuffled.length],slot),200);
+  };
+  tick();
+}
+
+function announceW(w,slot){
+  slot.classList.remove('lit');
+  slot.innerHTML=`<div class="slot-glow"></div><div style="font-size:${lType==='contact'?'14px':'17px'};font-weight:800;color:var(--accent);text-align:center;animation:bop .5s ease-in-out infinite alternate;">🏆 ${esc(getLabel(w))} 🏆</div>`;
+  document.getElementById('wName').textContent=w.name;
+  document.getElementById('wCode').textContent=`🔑 ${w.code||'—'}`;
+  document.getElementById('wPhone').textContent=`📞 ${w.phone}`;
+  document.getElementById('wAddr').textContent=w.address?`📍 ${w.address}`:'';
+  document.getElementById('wNum').textContent=`🎫 Número: #${w.number}`;
+  const msg=buildMsg(DB.settings.msgWinner||DEF_MSG_WINNER,w);
+  document.getElementById('waBtn').href=`https://wa.me/55${w.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`;
+  const wc=document.getElementById('winCard');
+  wc.style.display='block';wc.classList.remove('winner-anim');void wc.offsetWidth;wc.classList.add('winner-anim');
+  wc.scrollIntoView({behavior:'smooth'});
+  DB.history.unshift({id:w.id,drawId:Date.now().toString(36),name:w.name,phone:w.phone,address:w.address||'',number:w.number,code:w.code||'',type:lType,note:'',date:new Date().toISOString()});
+  DB.settings.draws=(DB.settings.draws||0)+1;
+  saveDB();updStats();renderHist();confetti();
+  drawing=false;document.getElementById('lotBtn').textContent='🎲 SORTEAR NOVAMENTE';
+}
+
+function resetLot(){
+  document.getElementById('winCard').style.display='none';
+  document.getElementById('slot').innerHTML=`<span style="color:var(--text2);font-size:13px;">Pressione SORTEAR para iniciar</span>`;
+  document.getElementById('lotBtn').textContent='🎲 SORTEAR AGORA';
+}
+
+// ═══════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════
+const TI={name:'🔤',number:'🔢',contact:'📞'};
+function renderHist(){
+  const el=document.getElementById('histList');
+  if(!DB.history.length){el.innerHTML=`<div class="empty" style="padding:16px 0;font-size:12px;">Nenhum sorteio realizado ainda</div>`;return;}
+  el.innerHTML=DB.history.slice(0,20).map(h=>{
+    const d=new Date(h.date);
+    const ds=d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    const msg=buildMsg(DB.settings.msgWinner||DEF_MSG_WINNER,{name:h.name,phone:h.phone,address:h.address||'',number:h.number||'',code:h.code||''});
+    const waLink=`https://wa.me/55${h.phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`;
+    return `<div class="hi">
+      <div class="hi-icon">🏆</div>
+      <div class="hi-info">
+        <div class="hi-name">${esc(h.name)}${h.note?` <span style="font-size:10px;color:var(--text2);">— ${esc(h.note)}</span>`:''}</div>
+        ${h.code?`<div class="hi-code">🔑 ${esc(h.code)}</div>`:''}
+        <div class="hi-sub">${ds} ${TI[h.type]||''} · 📞 ${esc(h.phone)}</div>
+      </div>
+      <div class="hi-acts">
+        <a href="${waLink}" target="_blank" class="btn btn-G btn-sm" rel="noopener">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        </a>
+        ${isAdmin?`<button class="btn btn-O btn-sm" onclick="openEditHist('${h.drawId}')">✏️</button><button class="btn btn-D btn-sm" onclick="delHist('${h.drawId}')">🗑️</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openEditHist(drawId){
+  const h=DB.history.find(x=>x.drawId===drawId);if(!h)return;
+  document.getElementById('ehId').value=drawId;
+  document.getElementById('ehName').value=h.name;
+  document.getElementById('ehPhone').value=h.phone;
+  document.getElementById('ehNote').value=h.note||'';
+  document.getElementById('editHistModal').classList.add('open');
+}
+function saveHistEdit(){
+  const drawId=document.getElementById('ehId').value;
+  const i=DB.history.findIndex(x=>x.drawId===drawId);if(i===-1)return;
+  DB.history[i].name=document.getElementById('ehName').value.trim()||DB.history[i].name;
+  DB.history[i].phone=document.getElementById('ehPhone').value.trim()||DB.history[i].phone;
+  DB.history[i].note=document.getElementById('ehNote').value.trim();
+  saveDB();renderHist();closeEditHistModal();
+}
+function closeEditHistModal(){document.getElementById('editHistModal').classList.remove('open');}
+function delHist(drawId){
+  if(!confirm('Remover este registro?'))return;
+  DB.history=DB.history.filter(x=>x.drawId!==drawId);
+  DB.settings.draws=Math.max(0,(DB.settings.draws||0)-1);
+  saveDB();updStats();renderHist();
+}
+
+// ═══════════════════════════════════════
+// STATS
+// ═══════════════════════════════════════
+function updStats(){
+  const tot=DB.customers.length;
+  const drawn=DB.settings.allowRepeat?0:DB.customers.filter(c=>DB.history.some(h=>h.id===c.id)).length;
+  const competing=DB.settings.allowRepeat?tot:tot-drawn;
+  const draws=DB.settings.draws||0;
+  document.getElementById('hTot').textContent=tot;
+  document.getElementById('hComp').textContent=competing;
+  document.getElementById('hDrw').textContent=draws;
+  const pct=tot>0?Math.round((drawn/tot)*100):0;
+  document.getElementById('heroFill').style.width=pct+'%';
+  document.getElementById('heroLbl').textContent=
+    tot===0?'Nenhum cliente cadastrado':
+    DB.settings.allowRepeat?`${tot} clientes participando (repetição ativa)`:
+    `${competing} de ${tot} ainda concorrendo · ${pct}% já sorteados`;
+}
+
+// ═══════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════
+function saveSets(){
+  DB.settings.appName=document.getElementById('sAppName').value||'SorteioPRO';
+  DB.settings.publicAccess=document.getElementById('sPub').checked;
+  DB.settings.allowRepeat=document.getElementById('sRep').checked;
+  DB.settings.autoWaWelcome=document.getElementById('sAutoWa').checked;
+  DB.settings.codePrefix=document.getElementById('sCodePrefix').value.toUpperCase()||'SORT';
+  DB.settings.msgWinner=document.getElementById('msgWinner').value||DEF_MSG_WINNER;
+  DB.settings.msgWelcome=document.getElementById('msgWelcome').value||DEF_MSG_WELCOME;
+  document.getElementById('appNameHdr').textContent=DB.settings.appName;
+  saveDB();updStats();
+}
+function changePIN(){
+  const np=prompt('Novo PIN de 4 dígitos:');
+  if(!np||!/^\d{4}$/.test(np)){alert('PIN inválido! Use 4 dígitos numéricos.');return;}
+  DB.settings.pin=np;saveDB();alert('✅ PIN alterado com sucesso!');
+}
+
+// ═══════════════════════════════════════
+// BACKUP / RESTORE
+// ═══════════════════════════════════════
+function exportBackup(){
+  const data=JSON.stringify({...DB,_version:'4.0',_exported:new Date().toISOString()},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=`sorteiopro_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();URL.revokeObjectURL(url);
+  showToast('✅ Backup exportado com sucesso!');
+}
+
+function importBackup(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!data.customers&&!data.settings){alert('Arquivo inválido!');return;}
+      if(!confirm(`Importar backup?\n\n• ${(data.customers||[]).length} clientes\n• ${(data.history||[]).length} registros no histórico\n\nOs dados atuais serão substituídos.`))return;
+      DB={...DB,...data,settings:{...DB.settings,...data.settings}};
+      saveDB();
+      document.getElementById('sAppName').value=DB.settings.appName;
+      document.getElementById('appNameHdr').textContent=DB.settings.appName;
+      document.getElementById('sPub').checked=DB.settings.publicAccess!==false;
+      document.getElementById('sRep').checked=!!DB.settings.allowRepeat;
+      document.getElementById('sAutoWa').checked=DB.settings.autoWaWelcome!==false;
+      document.getElementById('sCodePrefix').value=DB.settings.codePrefix||'SORT';
+      document.getElementById('msgWinner').value=DB.settings.msgWinner||DEF_MSG_WINNER;
+      document.getElementById('msgWelcome').value=DB.settings.msgWelcome||DEF_MSG_WELCOME;
+      applyTheme(DB.settings.theme);updStats();renderHist();
+      showToast('✅ Backup importado com sucesso!');
+    }catch(err){alert('Erro ao ler o arquivo. Certifique-se que é um backup válido.');}
+    input.value='';
+  };
+  reader.readAsText(file);
+}
+
+function exportCSV(){
+  const h='Nome,Telefone,Endereço,Número da Sorte,Código,Cadastrado em';
+  const rows=DB.customers.map(c=>`"${c.name}","${c.phone}","${c.address||''}","${c.number}","${c.code||''}","${c.createdAt?new Date(c.createdAt).toLocaleDateString('pt-BR'):''}"`);
+  const blob=new Blob([[h,...rows].join('\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='clientes_sorteio.csv';a.click();
+}
+
+function clearHist(){
+  if(!confirm('Limpar histórico?'))return;
+  DB.history=[];DB.settings.draws=0;saveDB();updStats();renderHist();
+}
+
+function resetAll(){
+  if(!confirm('⚠️ Apagar TODOS os dados?'))return;
+  if(!confirm('Ação IRREVERSÍVEL. Confirmar?'))return;
+  localStorage.removeItem('sp4_db');location.reload();
+}
+
+// ═══════════════════════════════════════
+// THEMES — 12 themes
+// ═══════════════════════════════════════
+const THEMES=[
+  {id:'dark',    name:'🌑 Dark',    bg:'#0f0f23',p:'#6c63ff',a:'#ff6584', shine:false},
+  {id:'light',   name:'☀️ Light',   bg:'#f0f2f5',p:'#5a52e0',a:'#e0506f', shine:false},
+  {id:'neon',    name:'⚡ Neon',    bg:'#020210',p:'#00ffaa',a:'#ff00ff', shine:true},
+  {id:'gold',    name:'🏆 Gold',    bg:'#0e0900',p:'#ffd700',a:'#ff8c00', shine:true},
+  {id:'nature',  name:'🌿 Nature',  bg:'#041004',p:'#44dd44',a:'#aadd00', shine:false},
+  {id:'ocean',   name:'🌊 Ocean',   bg:'#000e28',p:'#00c8f0',a:'#00f0e0', shine:true},
+  {id:'galaxy',  name:'🌌 Galaxy',  bg:'#04020e',p:'#c850f0',a:'#60a0ff', shine:true},
+  {id:'fire',    name:'🔥 Fire',    bg:'#100400',p:'#ff4500',a:'#ffaa00', shine:true},
+  {id:'ice',     name:'🧊 Ice',     bg:'#040e18',p:'#80e8ff',a:'#c8f8ff', shine:true},
+  {id:'rosegold',name:'🌸 Rose',    bg:'#180810',p:'#ff88aa',a:'#ffd080', shine:true},
+  {id:'midnight',name:'🌙 Midnight',bg:'#000510',p:'#4488ff',a:'#aa66ff', shine:true},
+  {id:'matrix',  name:'💻 Matrix',  bg:'#000400',p:'#00ff00',a:'#00cc44', shine:true},
+];
+
+function renderThG(cid){
+  const el=document.getElementById(cid);if(!el)return;
+  el.innerHTML=THEMES.map(t=>`
+    <div class="th-card ${DB.settings.theme===t.id?'active':''}" onclick="applyTheme('${t.id}');renderThG('${cid}');closeThModal();"
+      style="background:${t.bg};color:${t.p};">
+      <div class="th-prev" style="background:linear-gradient(135deg,${t.bg},${t.p},${t.a});">
+        ${t.shine?`<div class="th-shine"></div>`:''}
+      </div>
+      ${t.name}
+    </div>`).join('');
+}
+
+function applyTheme(th){
+  document.body.dataset.theme=th;
+  DB.settings.theme=th;saveDB();
+  renderThG('themeGridSettings');renderThG('themeGridModal');
+  initThemeEffects(th);
+}
+
+function openThModal(){document.getElementById('thModal').classList.add('open');renderThG('themeGridModal');}
+function closeThModal(){document.getElementById('thModal').classList.remove('open');}
+
+// ═══════════════════════════════════════
+// THEME FX
+// ═══════════════════════════════════════
+let matrixRAF=null;
+
+function initThemeEffects(th){
+  // Stars
+  const sb=document.getElementById('starsBg');
+  sb.innerHTML='';
+  if(th==='galaxy'||th==='midnight'){
+    for(let i=0;i<80;i++){
+      const s=document.createElement('div');
+      s.className='star';
+      const sz=.5+Math.random()*2;
+      s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${sz}px;height:${sz}px;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;opacity:${.2+Math.random()*.8};`;
+      sb.appendChild(s);
+    }
+  }
+  // Matrix
+  if(matrixRAF){cancelAnimationFrame(matrixRAF);matrixRAF=null;}
+  const cv=document.getElementById('matrixCanvas');
+  if(th==='matrix'){
+    const ctx=cv.getContext('2d');
+    cv.width=window.innerWidth;cv.height=window.innerHeight;
+    const cols=Math.floor(cv.width/14);
+    const drops=Array(cols).fill(1);
+    const drawMatrix=()=>{
+      ctx.fillStyle='rgba(0,4,0,.05)';ctx.fillRect(0,0,cv.width,cv.height);
+      ctx.fillStyle='#00ff00';ctx.font='13px monospace';
+      drops.forEach((y,i)=>{
+        ctx.fillText(String.fromCharCode(33+Math.random()*93),i*14,y*14);
+        if(y*14>cv.height&&Math.random()>.975)drops[i]=0;
+        drops[i]++;
+      });
+      matrixRAF=requestAnimationFrame(drawMatrix);
+    };
+    drawMatrix();
+  } else {
+    const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+  }
+}
+
+// ═══════════════════════════════════════
+// CONFETTI
+// ═══════════════════════════════════════
+function confetti(){
+  const wrap=document.getElementById('confWrap');
+  const cols=['#6c63ff','#ff6584','#ffc200','#00ffaa','#00aadd','#ff7c00','#e040fb','#ff4500','#80e8ff'];
+  wrap.innerHTML='';
+  for(let i=0;i<100;i++){
+    const el=document.createElement('div');el.className='conf';
+    const sz=4+Math.random()*8;
+    el.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:${cols[~~(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.5+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s;`;
+    wrap.appendChild(el);
+  }
+  setTimeout(()=>wrap.innerHTML='',6000);
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+let toastTimer=null;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+loadDB();
+applyTheme(DB.settings.theme);
+document.getElementById('thModal').addEventListener('click',function(e){if(e.target===this)closeThModal();});
+document.getElementById('editHistModal').addEventListener('click',function(e){if(e.target===this)closeEditHistModal();});
+document.getElementById('waWelcomeModal').addEventListener('click',function(e){if(e.target===this)closeWaWelcomeModal();});
+</script>
+</body>
+</html>
